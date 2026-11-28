@@ -8,6 +8,7 @@ import { DEFAULT_CAMERA_OPTIONS } from "./CameraControls/useCameraControls";
 import { useHasHover, useIsHovered, useMapGlobals, useMapRoutes } from "./MapData/hooks";
 import type { RouteData } from "./MapData/mapData.types";
 import { useLayerOptions } from "./MapSettings/hooks";
+import "./mapLibreWorker";
 import PeakMarkers from "./Peaks/PeakMarkers";
 import { rasterDemTiles } from "./rasterDemTiles";
 

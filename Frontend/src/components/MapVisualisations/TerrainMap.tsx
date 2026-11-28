@@ -1,6 +1,7 @@
 import "maplibre-gl/dist/maplibre-gl.css";
 import { RLayer, RMap, RSource, RTerrain } from "maplibre-react-components";
 import type { ReactNode } from "react";
+import "./mapLibreWorker";
 import { rasterDemTiles } from "./rasterDemTiles";
 
 interface TerrainMapProps {
