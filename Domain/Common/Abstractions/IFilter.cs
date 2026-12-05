@@ -3,7 +3,6 @@ using Domain.Trips.Analytics.Route.Filters;
 using Domain.Trips.Analytics.Shared;
 using Domain.Trips.Analytics.Shared.Filters;
 using Domain.Trips.Analytics.Time.Filters;
-using Domain.Trips.Root.Builders.GpxDataBuilder;
 
 namespace Domain.Common.Abstractions;
 

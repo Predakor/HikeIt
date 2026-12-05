@@ -2,7 +2,7 @@ import getRandomColor from "@/Utils/Colors/RouteColorGenerator";
 import { buildSlopeGradientExpression } from "@/Utils/Colors/SlopeColorGenerator";
 import { getRoutesCenter, type FlatPosition } from "@/Utils/Maps/routeBounds";
 import toLineStringFeature from "@/Utils/Maps/toLineString";
-import type { RoutePath } from "@/components/Trip/Details/RouteVisualisation/Dev/DEV_RouteVisualisationt";
+import type { RoutePath } from "@/types/Api/gpx.types";
 import { useMemo, useReducer, useState, type ReactNode } from "react";
 import { HoverStoreContext, MapActionsContext, MapGlobalsContext, MapRoutesContext } from "./hooks";
 import { createHoverStore } from "./hoverStore";

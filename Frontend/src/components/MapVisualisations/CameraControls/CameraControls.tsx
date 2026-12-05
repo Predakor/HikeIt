@@ -1,15 +1,13 @@
 import { applyCameraLimits } from "@/Utils/Maps/cameraLimits";
 import RenderInputs from "@/components/Utils/RenderInputs/RenderInputs";
 import { Stack } from "@chakra-ui/react";
-import { useMap } from "maplibre-react-components";
 import { memo, useEffect } from "react";
-import { useCameraSettings } from "../MapSettings/hooks";
-import { RegionRoutesMapId } from "../MapVisualisation";
+import { useCameraSettings, useCurrentMap } from "../MapSettings/hooks";
 import { cameraConfig } from "./useCameraControls";
 
 function CameraControls() {
   const { form, options } = useCameraSettings();
-  const map = useMap(RegionRoutesMapId);
+  const map = useCurrentMap();
 
   useEffect(() => {
     if (!map) {

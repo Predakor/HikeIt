@@ -7,21 +7,20 @@ import { SecondaryButton } from "../ui/Buttons";
 import { DEFAULT_CAMERA_OPTIONS } from "./CameraControls/useCameraControls";
 import { useHasHover, useIsHovered, useMapGlobals, useMapRoutes } from "./MapData/hooks";
 import type { RouteData } from "./MapData/mapData.types";
-import { useLayerOptions } from "./MapSettings/hooks";
+import { useLayerOptions, useMapId } from "./MapSettings/hooks";
 import "./mapLibreWorker";
 import PeakMarkers from "./Peaks/PeakMarkers";
 import { rasterDemTiles } from "./rasterDemTiles";
-
-export const RegionRoutesMapId = "region-routes-map";
 
 export default function MapVisualisation() {
   const routes = useMapRoutes();
   const globals = useMapGlobals();
   const layerOptions = useLayerOptions();
+  const mapId = useMapId();
 
   return (
     <RMap
-      id={RegionRoutesMapId}
+      id={mapId}
       initialPitch={DEFAULT_CAMERA_OPTIONS.maxPitch - DEFAULT_CAMERA_OPTIONS.minZoom}
       initialZoom={DEFAULT_CAMERA_OPTIONS.minZoom}
       initialBearing={-15}
