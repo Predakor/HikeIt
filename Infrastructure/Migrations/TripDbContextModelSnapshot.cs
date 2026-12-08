@@ -90,6 +90,52 @@ namespace Infrastructure.Migrations
                     b.ToTable("FileReferences");
                 });
 
+            modelBuilder.Entity("Domain.GeoFeatures.GeoFeature", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
+
+                    b.Property<DateTimeOffset?>("DeletedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<int>("ElevationM")
+                        .HasColumnType("integer");
+
+                    b.Property<string>("ExternalId")
+                        .HasColumnType("text");
+
+                    b.Property<bool>("IsDeleted")
+                        .HasColumnType("boolean");
+
+                    b.Property<string>("Kind")
+                        .IsRequired()
+                        .HasMaxLength(64)
+                        .HasColumnType("character varying(64)");
+
+                    b.Property<Point>("Location")
+                        .IsRequired()
+                        .HasColumnType("geography (Point, 4326)");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasMaxLength(255)
+                        .HasColumnType("character varying(255)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("ExternalId")
+                        .IsUnique();
+
+                    b.HasIndex("Location");
+
+                    NpgsqlIndexBuilderExtensions.HasMethod(b.HasIndex("Location"), "gist");
+
+                    b.ToTable("GeoFeatures");
+                });
+
             modelBuilder.Entity("Domain.Locations.Regions.Region", b =>
                 {
                     b.Property<int>("Id")
@@ -119,28 +165,18 @@ namespace Infrastructure.Migrations
                     b.Property<DateTimeOffset?>("DeletedAt")
                         .HasColumnType("timestamp with time zone");
 
-                    b.Property<int>("Height")
+                    b.Property<int>("GeoFeatureId")
                         .HasColumnType("integer");
 
                     b.Property<bool>("IsDeleted")
                         .HasColumnType("boolean");
-
-                    b.Property<Point>("Location")
-                        .IsRequired()
-                        .HasColumnType("geography (Point, 4326)");
-
-                    b.Property<string>("Name")
-                        .IsRequired()
-                        .HasColumnType("text");
 
                     b.Property<int>("RegionID")
                         .HasColumnType("integer");
 
                     b.HasKey("Id");
 
-                    b.HasIndex("Location");
-
-                    NpgsqlIndexBuilderExtensions.HasMethod(b.HasIndex("Location"), "gist");
+                    b.HasIndex("GeoFeatureId");
 
                     b.HasIndex("RegionID");
 
@@ -624,11 +660,19 @@ namespace Infrastructure.Migrations
 
             modelBuilder.Entity("Domain.Peaks.Peak", b =>
                 {
+                    b.HasOne("Domain.GeoFeatures.GeoFeature", "GeoFeature")
+                        .WithMany()
+                        .HasForeignKey("GeoFeatureId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
                     b.HasOne("Domain.Locations.Regions.Region", "Region")
                         .WithMany("Peaks")
                         .HasForeignKey("RegionID")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
+
+                    b.Navigation("GeoFeature");
 
                     b.Navigation("Region");
                 });

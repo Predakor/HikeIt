@@ -10,7 +10,7 @@ public static class ReachedPeaksExtentios
 {
     public static ReachedPeakDto ToDto(this ReachedPeak reachedPeak)
     {
-        return new(reachedPeak.Peak.Name, reachedPeak.Peak.Height, reachedPeak.ReachedAtTime);
+        return new(reachedPeak.Peak.GeoFeature.Name, reachedPeak.Peak.GeoFeature.ElevationM, reachedPeak.ReachedAtTime);
     }
 
     public static PeakAnalyticsDto ToDto(this PeaksAnalytic analytics, IEnumerable<ReachedPeak> peaks)

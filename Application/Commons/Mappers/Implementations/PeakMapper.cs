@@ -11,7 +11,7 @@ public class PeakMapper : IEntityDtoMapper<Peak, PeakDto>
     {
         RegionDto.Complete regionDto = (RegionDto.Complete)RegionMapper.MapToDto(entity.Region);
 
-        return new PeakDto.Complete(entity.Height, entity.Name, regionDto);
+        return new PeakDto.Complete(entity.GeoFeature.ElevationM, entity.GeoFeature.Name, regionDto);
     }
 
     public PeakDto MapToDto(Peak entity)
@@ -21,6 +21,6 @@ public class PeakMapper : IEntityDtoMapper<Peak, PeakDto>
             return MapToCompleteDto(entity);
         }
 
-        return new PeakDto.Simple(entity.Height, entity.Name, 1);
+        return new PeakDto.Simple(entity.GeoFeature.ElevationM, entity.GeoFeature.Name, 1);
     }
 }

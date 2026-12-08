@@ -1,11 +1,8 @@
-﻿using System.Collections.Immutable;
-using Application.Commons.Mappers.Implementations;
+﻿using Application.Commons.Mappers.Implementations;
 using Application.Locations.Peaks;
-using Domain.Common.Geography;
 using Domain.Common.Geography.Factories;
 using Domain.Common.Geography.ValueObjects;
 using Domain.Peaks;
-using Domain.ReachedPeaks.Builders;
 using Infrastructure.Commons.Databases;
 using Infrastructure.Locations.Peaks.Extentions;
 using Microsoft.EntityFrameworkCore;
@@ -16,7 +13,7 @@ internal static class Mapper
 {
     public static PeakDto.Simple ToSimple(this Peak peak)
     {
-        return new(peak.Height, peak.Name, peak.RegionID);
+        return new(peak.GeoFeature.ElevationM, peak.GeoFeature.Name, peak.RegionID);
     }
 
     public static List<PeakDto.Simple> ToSimple(this IEnumerable<Peak> foundPeaks)
@@ -26,7 +23,7 @@ internal static class Mapper
 
     public static PeakDto.Complete ToComplete(this Peak peak)
     {
-        return new(peak.Height, peak.Name, RegionMapper.MapToCompleteDto(peak.Region));
+        return new(peak.GeoFeature.ElevationM, peak.GeoFeature.Name, RegionMapper.MapToCompleteDto(peak.Region));
     }
 
     public static List<PeakDto.Complete> ToComplete(this IEnumerable<Peak> foundPeaks)
@@ -76,7 +73,7 @@ public class PeaksQueryService : IPeaksQueryService
     public async Task<Result<Peak>> GetPeakWithinRadius(GpxPoint point, float radius)
     {
         var matchedPeaks = await Peaks.FirstOrDefaultAsync(p =>
-            p.Location.IsWithinDistance(point.ToTopologyPoint(), radius)
+            p.GeoFeature.Location.IsWithinDistance(point.ToTopologyPoint(), radius)
         );
 
         if (matchedPeaks is null)
@@ -92,7 +89,7 @@ public class PeaksQueryService : IPeaksQueryService
         var multipoint = GeoFactory.CreateMultiPoint(points.ToGpxPoints());
 
         var foundPeaks = await Peaks
-            .Where(peak => multipoint.IsWithinDistance(peak.Location, radius))
+            .Where(peak => multipoint.IsWithinDistance(peak.GeoFeature.Location, radius))
             .Distinct()
             .ToListAsync();
 
@@ -109,7 +106,7 @@ public class PeaksQueryService : IPeaksQueryService
         var box = GeoFactory.CreateBox(bounds);
 
         return await Peaks
-            .Where(peak => peak.Location.Intersects(box))
+            .Where(peak => peak.GeoFeature.Location.Intersects(box))
             .ToListAsync();
     }
 
@@ -117,7 +114,7 @@ public class PeaksQueryService : IPeaksQueryService
     {
         var result = await Peaks
             .Where(p => p.RegionID == regionId)
-            .FirstOrDefaultAsync(p => p.Name == name);
+            .FirstOrDefaultAsync(p => p.GeoFeature.Name == name);
 
         if (result is null)
         {

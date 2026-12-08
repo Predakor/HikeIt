@@ -70,7 +70,7 @@ internal class RegionProgressQueryService(TripDbContext dbContext) : IUserRegion
             .Select(x => x.TripId)
             .ToList();
 
-        var highestPeak = region.Peaks.MaxBy(p => p.Height)!;
+        var highestPeak = region.Peaks.MaxBy(p => p.GeoFeature.ElevationM)!;
 
         var regionDto = new RegionDto.Complete(region.Id, region.Name);
         var regionProgessData = new RegionProgressDto.Full(
@@ -80,9 +80,14 @@ internal class RegionProgressQueryService(TripDbContext dbContext) : IUserRegion
             userPeaksFromRegion
                 .Distinct()
                 .Count(),
-            new(highestPeak.Height, highestPeak.Name, highestPeak.Id),
+            new(highestPeak.GeoFeature.ElevationM, highestPeak.GeoFeature.Name, highestPeak.Id),
             region
-                .Peaks.Select(x => new PeakDto.WithReachStatus(x.Id, x.Name, x.Height, userPeakIdList.Contains(x.Id)))
+                .Peaks.Select(x => new PeakDto.WithReachStatus(
+                    x.Id,
+                    x.GeoFeature.Name,
+                    x.GeoFeature.ElevationM,
+                    userPeakIdList.Contains(x.Id)
+                ))
                 .ToArray()
         );
 

@@ -13,7 +13,7 @@ internal static class Mappers
     public static RegionDto.WithPeaks ToRegionWithPeaks(this RegionDto.Complete region, List<Peak> peaks)
     {
         var mappedPeaks = peaks
-            .Select(p => new PeakDto.Base(p.Height, p.Name, p.Id))
+            .Select(p => new PeakDto.Base(p.GeoFeature.ElevationM, p.GeoFeature.Name, p.Id))
             .ToList();
 
         return new RegionDto.WithPeaks(region, mappedPeaks);
@@ -29,7 +29,13 @@ internal static class Mappers
 
     public static PeakDto.WithLocation ToWithLocation(this Peak peak)
     {
-        return new(peak.Id, peak.Height, peak.Name, peak.Location.Y, peak.Location.X);
+        return new(
+            peak.Id,
+            peak.GeoFeature.ElevationM,
+            peak.GeoFeature.Name,
+            peak.GeoFeature.Location.Y,
+            peak.GeoFeature.Location.X
+        );
     }
 
     public static List<PeakDto.WithLocation> ToPeaksWithLocation(this IEnumerable<Peak> peaks)

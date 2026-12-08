@@ -25,7 +25,7 @@ public sealed class PeakMatchingStage(IPeaksFilterRunner runner) : FilterListSta
         var peak = candidate.Peak!;
         var distanceM = DistanceHelpers.Distance2D(peak, candidate);
 
-        return new StageData.MatchedPeak(peak.Id, peak.Name, distanceM, peak.Height);
+        return new StageData.MatchedPeak(peak.Id, peak.GeoFeature.Name, distanceM, peak.GeoFeature.ElevationM);
     }
 
     public override Task<Result<Stage.Output>> RunAsync(

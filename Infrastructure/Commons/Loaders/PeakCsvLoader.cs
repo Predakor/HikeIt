@@ -1,7 +1,8 @@
 ﻿using System.Collections.Immutable;
 using System.Globalization;
 using CsvHelper;
-using Domain.Common.Geography.Factories;
+using Domain.Common.Geography.ValueObjects;
+using Domain.GeoFeatures;
 using Domain.Locations.Regions;
 using Domain.Peaks;
 using Infrastructure.Commons.Databases.Seeding;
@@ -20,14 +21,9 @@ internal static class CsvExtentions
 
     private static Peak MapToPeak(PeakCsvEntry r, IEnumerable<Region> regions)
     {
-        return new Peak()
-        {
-            Id = default,
-            Name = r.Name,
-            Height = r.Height,
-            Location = GeoFactory.CreatePoint(r.Lon, r.Lat),
-            RegionID = MatchToRegionId(r.Range, regions),
-        };
+        var geoFeature = GeoFeature.CreatePeak(r.Name, new GpxPoint(r.Lat, r.Lon, r.Height));
+
+        return Peak.Create(geoFeature, MatchToRegionId(r.Range, regions));
     }
 
     private static int MatchToRegionId(string regionName, IEnumerable<Region> regions)
@@ -44,6 +40,8 @@ internal record PeakCsvEntry(string Name, int Height, string Range, double Lat, 
 
 internal class PeakCsvLoader
 {
+    protected PeakCsvLoader() { }
+
     public static async Task<ImmutableArray<Peak>> LoadFromLink(string link)
     {
         HttpClient client = new();

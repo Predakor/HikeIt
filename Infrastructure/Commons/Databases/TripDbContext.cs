@@ -2,6 +2,7 @@
 using Domain.Common.Abstractions;
 using Domain.Common.AggregateRoot;
 using Domain.FileReferences;
+using Domain.GeoFeatures;
 using Domain.Locations.Regions;
 using Domain.Peaks;
 using Domain.ReachedPeaks;
@@ -30,6 +31,7 @@ public class TripDbContext : IdentityDbContext<User, IdentityRole<Guid>, Guid>
 
     public DbSet<Trip> Trips { get; set; }
     public DbSet<Peak> Peaks { get; set; }
+    public DbSet<GeoFeature> GeoFeatures { get; set; }
     public DbSet<Region> Regions { get; set; }
     public DbSet<FileReference> FileReferences { get; set; }
     public DbSet<ReachedPeak> ReachedPeaks { get; set; }

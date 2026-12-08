@@ -1,5 +1,5 @@
-﻿using Domain.Common.Geography.Factories;
-using Domain.Common.Geography.ValueObjects;
+﻿using Domain.Common.Geography.ValueObjects;
+using Domain.GeoFeatures;
 using Domain.Locations.Peaks;
 using Domain.Peaks;
 
@@ -11,12 +11,12 @@ internal static class Helpers
     {
         if (changes.Height.HasValue)
         {
-            peak.Height = changes.Height.Value;
+            peak.GeoFeature.UpdateElevation(changes.Height.Value);
         }
 
         if (changes.Name is not null)
         {
-            peak.Name = changes.Name;
+            peak.GeoFeature.Rename(changes.Name);
         }
 
         if (changes.RegionId is not null && changes.RegionId != peak.RegionID)
@@ -24,23 +24,12 @@ internal static class Helpers
             peak.RegionID = changes.RegionId.Value;
         }
 
-        var lat = peak.Location.Y;
-        var lon = peak.Location.X;
-
-        if (changes.Lat.HasValue)
+        var hasNewLocation = changes.Lat.HasValue || changes.Lon.HasValue;
+        if (hasNewLocation)
         {
-            lat = changes.Lat.Value;
-        }
-
-        if (changes.Lon.HasValue)
-        {
-            lon = changes.Lon.Value;
-        }
-
-        if (lat != peak.Location.X || lon != peak.Location.Y)
-        {
-            Console.WriteLine("updating peak");
-            peak.Location = GeoFactory.CreatePoint(lat, lon);
+            var lat = changes.Lat ?? peak.GeoFeature.Lat;
+            var lon = changes.Lon ?? peak.GeoFeature.Lon;
+            peak.GeoFeature.Relocate(new GpxPoint(lat, lon, peak.GeoFeature.Ele));
         }
 
         return peak;
@@ -69,8 +58,9 @@ public class PeakService : IPeaksService
         }
 
         IGeoPoint location = new GpxPoint(newPeak.Lat, newPeak.Lon, newPeak.Height);
+        var geoFeature = GeoFeature.CreatePeak(newPeak.Name, location);
 
-        var peak = Peak.Create(newPeak.Name, location, newPeak.RegionId);
+        var peak = Peak.Create(geoFeature, newPeak.RegionId);
 
         return await _repository
             .AddAsync(peak)

@@ -1,4 +1,5 @@
 ﻿using Infrastructure.AppSettings;
+using Infrastructure.GeoFeatures;
 using Infrastructure.Locations;
 using Infrastructure.Trips;
 using Infrastructure.Users;
@@ -13,7 +14,8 @@ internal static class ConfigureAggregates
         TripsAggregateConfiguration.Apply(modelBuilder);
         LocationAggregateConfiguration.Apply(modelBuilder);
         UserAggregateConfiguration.Apply(modelBuilder);
-        modelBuilder.ApplyConfiguration(new AppSettingsConfiguration());
+        GeoFeatureAggregateConfiguration.Apply(modelBuilder);
+        modelBuilder.ApplyConfiguration(new AppSettingsConfiguration()); //fix it later
         return modelBuilder;
     }
 }

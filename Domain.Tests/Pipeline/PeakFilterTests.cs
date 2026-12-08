@@ -1,5 +1,6 @@
 using Domain.Common.Abstractions;
 using Domain.Common.Geography.ValueObjects;
+using Domain.GeoFeatures;
 using Domain.Peaks;
 using Domain.Trips.Analytics.Shared;
 using Domain.Trips.Analytics.Shared.Filters;
@@ -31,7 +32,8 @@ public class PeakFilterTests
 
     private static List<double> Elevations(IEnumerable<PeakCandidate> candidates) => [.. candidates.Select(c => c.Ele)];
 
-    private static Peak PeakAt(double lat, double lon) => Peak.Create("Peak", new GpxPoint(lat, lon, 1000), 1);
+    private static Peak PeakAt(double lat, double lon) =>
+        Peak.Create(GeoFeature.CreatePeak("Peak", new GpxPoint(lat, lon, 1000)), 1);
 
     [Fact]
     public async Task LocalMaxima_KeepsEveryPointTheTrackRisesIntoAndFallsFrom()
