@@ -1,17 +1,10 @@
-import { IconClose } from "@/Icons/Icons";
-import CameraControls from "@/components/MapVisualisations/CameraControls/CameraControls";
-import LayerControls from "@/components/MapVisualisations/LayerControls/LayerControls";
 import { MapDataProvider } from "@/components/MapVisualisations/MapData/MapDataProvider";
-import { MapSettingsProvider } from "@/components/MapVisualisations/MapSettings/MapSettingsProvider";
+import { MapSettingsDrawer } from "@/components/MapVisualisations/MapSettingsDrawer";
 import MapVisualisation from "@/components/MapVisualisations/MapVisualisation";
-import type { RoutePath } from "@/components/Trip/Details/RouteVisualisation/Dev/DEV_RouteVisualisationt";
 import FetchWrapper from "@/components/Utils/Fetching/FetchWrapper";
-import { SecondaryButton } from "@/components/ui/Buttons";
 import useResourceLink from "@/hooks/Api/useResourceLink";
+import type { RoutePath } from "@/types/Api/gpx.types";
 import type { ResourceUrl } from "@/types/Api/types";
-import { Box, Drawer } from "@chakra-ui/react";
-import "maplibre-gl/dist/maplibre-gl.css";
-import { RMapContextProvider } from "maplibre-react-components";
 import MapRouteFilters from "./RouteFilters/MapRouteFilters";
 
 export default function RegionRoutesVisualization({ data }: { data: ResourceUrl }) {
@@ -19,55 +12,12 @@ export default function RegionRoutesVisualization({ data }: { data: ResourceUrl 
   return (
     <FetchWrapper request={request}>
       {(routes) => (
-        <MapSettingsProvider>
-          <MapDataProvider routes={routes}>
-            <RegionRoutesMap />
-          </MapDataProvider>
-        </MapSettingsProvider>
+        <MapDataProvider routes={routes}>
+          <MapSettingsDrawer extraControls={<MapRouteFilters />}>
+            <MapVisualisation />
+          </MapSettingsDrawer>
+        </MapDataProvider>
       )}
     </FetchWrapper>
-  );
-}
-
-function RegionRoutesMap() {
-  return (
-    <Drawer.Root
-      modal={false}
-      trapFocus={false}
-      preventScroll={false}
-      closeOnInteractOutside={false}
-      placement="end"
-    >
-      <RMapContextProvider>
-        <Box position="relative" overflow="hidden">
-          <MapVisualisation />
-          <Drawer.Positioner
-            pos={"absolute"}
-            inset="0"
-            width="full"
-            height="full"
-            pointerEvents="none"
-          >
-            <Drawer.Content
-              padding={2}
-              bg="blackAlpha.700"
-              backdropFilter="blur(4px) saturate(160%)"
-              boxShadow="lg"
-            >
-              <Drawer.Body padding={0}>
-                <Drawer.CloseTrigger asChild position="static">
-                  <SecondaryButton size={"sm"} variant={"subtle"}>
-                    <IconClose />
-                  </SecondaryButton>
-                </Drawer.CloseTrigger>
-                <MapRouteFilters />
-                <CameraControls />
-                <LayerControls />
-              </Drawer.Body>
-            </Drawer.Content>
-          </Drawer.Positioner>
-        </Box>
-      </RMapContextProvider>
-    </Drawer.Root>
   );
 }

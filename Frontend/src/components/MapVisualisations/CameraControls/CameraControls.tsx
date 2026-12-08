@@ -18,7 +18,7 @@ function CameraControls() {
   }, [map, options.minZoom, options.maxZoom, options.minPitch, options.maxPitch]);
 
   return (
-    <Stack>
+    <Stack gap={4}>
       <RenderInputs config={cameraConfig} formHook={form} />
     </Stack>
   );

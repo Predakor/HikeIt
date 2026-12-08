@@ -9,10 +9,11 @@ export interface LayerOptions {
   allPeaks: boolean;
 }
 
+// exaggeration matches TerrainMap's own hardcoded fallback, so admin/non-admin render identically on mount
 const DEFAULT_LAYER_OPTIONS: LayerOptions = {
   hillshade: true,
   terrain: true,
-  exaggeration: 1,
+  exaggeration: 1.3,
   peaks: true,
   allPeaks: false,
 };

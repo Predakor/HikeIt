@@ -4,7 +4,7 @@ import {
   useMapRoutes,
 } from "@/components/MapVisualisations/MapData/hooks";
 import { PrimaryButton } from "@/components/ui/Buttons";
-import { Flex, For, GridItem, Input, SimpleGrid, Stack } from "@chakra-ui/react";
+import { Flex, For, GridItem, SimpleGrid, Stack } from "@chakra-ui/react";
 import { type ReactElement } from "react";
 import RouteFilter from "./RouteFilter";
 
@@ -38,8 +38,6 @@ export default function MapRouteFilters({ controlButton }: Props) {
             <For each={routes}>{(route) => <RouteFilter route={route} key={route.index} />}</For>
           </Stack>
         </GridItem>
-
-        <Input type="range" value={1} onChange={() => {}} min={0.1} max={2} step={0.01} />
       </SimpleGrid>
     </Stack>
   );

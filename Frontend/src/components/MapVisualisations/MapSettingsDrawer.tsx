@@ -1,6 +1,6 @@
 import { IconClose } from "@/Icons/Icons";
 import { SecondaryButton } from "@/components/ui/Buttons";
-import { Box, Drawer } from "@chakra-ui/react";
+import { Box, Drawer, Stack } from "@chakra-ui/react";
 import "maplibre-gl/dist/maplibre-gl.css";
 import { RMapContextProvider } from "maplibre-react-components";
 import type { ReactNode } from "react";
@@ -40,14 +40,16 @@ export function MapSettingsDrawer({ children, extraControls }: MapSettingsDrawer
                 boxShadow="lg"
               >
                 <Drawer.Body padding={0}>
-                  <Drawer.CloseTrigger asChild position="static">
-                    <SecondaryButton size={"sm"} variant={"subtle"}>
-                      <IconClose />
-                    </SecondaryButton>
-                  </Drawer.CloseTrigger>
-                  {extraControls}
-                  <CameraControls />
-                  <LayerControls />
+                  <Stack gap={4}>
+                    <Drawer.CloseTrigger asChild position="static">
+                      <SecondaryButton size={"sm"} variant={"subtle"}>
+                        <IconClose />
+                      </SecondaryButton>
+                    </Drawer.CloseTrigger>
+                    {extraControls}
+                    <CameraControls />
+                    <LayerControls />
+                  </Stack>
                 </Drawer.Body>
               </Drawer.Content>
             </Drawer.Positioner>

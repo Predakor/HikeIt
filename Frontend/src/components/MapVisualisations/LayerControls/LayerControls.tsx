@@ -8,7 +8,7 @@ function LayerControls() {
   const form = useLayerForm();
 
   return (
-    <Stack gap={4} paddingY={3}>
+    <Stack gap={4}>
       <RenderInputs config={layerConfig} formHook={form} />
     </Stack>
   );

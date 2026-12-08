@@ -1,7 +1,6 @@
 ﻿using Application.Trips.Analytics.ElevationProfiles;
 using Domain.Common.Geography;
 using Domain.Common.Geography.ValueObjects;
-using Domain.Trips.Root.Builders.Config;
 using Infrastructure.Commons.Databases;
 
 namespace Infrastructure.Trips.Analytics.ElevationProfiles.Queries;
@@ -13,11 +12,6 @@ public class ElevationProfileQueryService : IElevationProfileQueryService
     public ElevationProfileQueryService(TripDbContext tripDbContext)
     {
         _tripDbContext = tripDbContext;
-    }
-
-    public Task<Result<ElevationProfileDto?>> DevAnalyticPreview(Guid id, DataProccesConfig.Partial config)
-    {
-        throw new NotImplementedException();
     }
 
     public async Task<Result<ElevationProfileDto>> GetElevationProfile(Guid id)

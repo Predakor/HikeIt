@@ -6,7 +6,7 @@ import MapEntry from "./MapEntry/MapEntry";
 
 interface Props<T extends FieldValues> {
   config: InputsLayout;
-  formHook: UseFormReturn<T, any, T>;
+  formHook: UseFormReturn<T, unknown, T>;
   displayOptions?: DisplayOptions;
 }
 
@@ -40,7 +40,12 @@ function RenderInputs<T extends FieldValues>(props: Props<T>) {
       } as InputConfigEntry;
 
       return (
-        <Field.Root key={entry.key} minWidth={40} invalid={!!errors[entry.key]}>
+        <Field.Root
+          key={entry.key}
+          width={"auto"}
+          minWidth={entry.type === "checkbox" ? "fit-content" : 40}
+          invalid={!!errors[entry.key]}
+        >
           <MapEntry
             {...entry}
             entry={entry}

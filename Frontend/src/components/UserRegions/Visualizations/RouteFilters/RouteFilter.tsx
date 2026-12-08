@@ -1,11 +1,10 @@
 import { IconColor, IconHidden, IconLocate, IconVisible } from "@/Icons/Icons";
 import { getRouteBoundsAndCenter } from "@/Utils/Maps/routeBounds";
 import { debounce } from "@/Utils/debounce";
-import { RegionRoutesMapId } from "@/components/MapVisualisations/MapVisualisation";
 import { useMapActions, useSetHovered } from "@/components/MapVisualisations/MapData/hooks";
 import { DefaultWidth, type RouteData } from "@/components/MapVisualisations/MapData/mapData.types";
+import { useCurrentMap } from "@/components/MapVisualisations/MapSettings/hooks";
 import { IconButton, Input, Stack } from "@chakra-ui/react";
-import { useMap } from "maplibre-react-components";
 import { memo, useMemo, type MouseEvent } from "react";
 
 interface Props {
@@ -13,7 +12,7 @@ interface Props {
 }
 
 function RouteFilter({ route }: Props) {
-  const mapHook = useMap(RegionRoutesMapId);
+  const mapHook = useCurrentMap();
   const actions = useMapActions();
   const setHovered = useSetHovered();
 
