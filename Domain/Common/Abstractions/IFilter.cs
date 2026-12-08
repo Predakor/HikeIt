@@ -1,4 +1,6 @@
 using System.Text.Json.Serialization;
+using Domain.GeoFeatures.Sync;
+using Domain.GeoFeatures.Sync.Filters;
 using Domain.Trips.Analytics.Route.Filters;
 using Domain.Trips.Analytics.Shared;
 using Domain.Trips.Analytics.Shared.Filters;
@@ -43,6 +45,14 @@ public interface IFilterConfig<TState> : IFilterConfig
 [JsonDerivedType(typeof(ElevationGainFilter.Config), typeDiscriminator: nameof(ElevationGainFilter))]
 [JsonDerivedType(typeof(SteepestSegmentFilter.Config), typeDiscriminator: nameof(SteepestSegmentFilter))]
 [JsonDerivedType(typeof(LongestClimbFilter.Config), typeDiscriminator: nameof(LongestClimbFilter))]
+[JsonDerivedType(typeof(AssignRegionFilter.Config), typeDiscriminator: nameof(AssignRegionFilter))]
+[JsonDerivedType(typeof(MatchExistingFilter.Config), typeDiscriminator: nameof(MatchExistingFilter))]
+[JsonDerivedType(typeof(ClassifyFilter.Config), typeDiscriminator: nameof(ClassifyFilter))]
+[JsonDerivedType(typeof(ApplyMissingDataPolicyFilter.Config), typeDiscriminator: nameof(ApplyMissingDataPolicyFilter))]
+[JsonDerivedType(
+    typeof(ApplyUnassignedRegionPolicyFilter.Config),
+    typeDiscriminator: nameof(ApplyUnassignedRegionPolicyFilter)
+)]
 public interface IFilterConfig;
 
 // Configs of filters that work on track points (cleanup, elevation profile, route).
@@ -77,6 +87,18 @@ public interface IPaceFilterConfig : IFilterConfig<TimeAnalyticContext>;
 [JsonDerivedType(typeof(SteepestSegmentFilter.Config), typeDiscriminator: nameof(SteepestSegmentFilter))]
 [JsonDerivedType(typeof(LongestClimbFilter.Config), typeDiscriminator: nameof(LongestClimbFilter))]
 public interface ITerrainFilterConfig : IFilterConfig<RouteAnalyticContext>;
+
+// Configs of filters that sync imported GeoFeature rows (OSM sync only).
+[JsonPolymorphic(TypeDiscriminatorPropertyName = "filterType")]
+[JsonDerivedType(typeof(AssignRegionFilter.Config), typeDiscriminator: nameof(AssignRegionFilter))]
+[JsonDerivedType(typeof(MatchExistingFilter.Config), typeDiscriminator: nameof(MatchExistingFilter))]
+[JsonDerivedType(typeof(ClassifyFilter.Config), typeDiscriminator: nameof(ClassifyFilter))]
+[JsonDerivedType(typeof(ApplyMissingDataPolicyFilter.Config), typeDiscriminator: nameof(ApplyMissingDataPolicyFilter))]
+[JsonDerivedType(
+    typeof(ApplyUnassignedRegionPolicyFilter.Config),
+    typeDiscriminator: nameof(ApplyUnassignedRegionPolicyFilter)
+)]
+public interface ISyncFilterConfig : IFilterConfig<GeoFeatureSyncChain>;
 
 public interface ITransform<TIn, TOut>
 {
