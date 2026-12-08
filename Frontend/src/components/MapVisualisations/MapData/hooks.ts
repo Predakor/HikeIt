@@ -1,5 +1,6 @@
 import { requireContext } from "@/Utils/requireContext";
-import { createContext, useContext, useSyncExternalStore } from "react";
+import { createContext, useCallback, useContext, useSyncExternalStore } from "react";
+import { flushSync } from "react-dom";
 import type { HoverStore } from "./hoverStore";
 import type { HoverTarget, MapDataActions, MapDataGlobals, RouteData } from "./mapData.types";
 
@@ -47,5 +48,8 @@ export function useHasHover(kind?: HoverTarget["kind"]): boolean {
 }
 
 export function useSetHovered(): (target: HoverTarget | undefined) => void {
-  return useHoverStore().set;
+  const store = useHoverStore();
+  // forces the paint update to commit before the next frame, so it can't visually lag behind
+  // MapLibre's own render loop while the user is actively dragging the map
+  return useCallback((target) => flushSync(() => store.set(target)), [store]);
 }

@@ -2,7 +2,6 @@
 using Application.Locations.Regions;
 using Application.Users.RegionProgressions.Dtos;
 using Application.Users.Regions;
-using Domain.Trips.Analytics.Root;
 using Infrastructure.Commons.Databases;
 using Infrastructure.Commons.Extensions;
 using Microsoft.EntityFrameworkCore;
@@ -12,17 +11,17 @@ namespace Infrastructure.Users.RegionProgressions.Queries;
 
 internal class RegionProgressQueryService(TripDbContext dbContext) : IUserRegionsQueries
 {
-    public Task<Result<RoutePath[]>> GetRouteVisualizations(Guid userId, int regionId, CancellationToken ct)
+    public Task<Result<RegionRoutePath[]>> GetRouteVisualizations(Guid userId, int regionId, CancellationToken ct)
     {
         return dbContext
             .Trips.Where(x => x.RegionId == regionId)
             .Where(x => x.UserId == userId)
             .Where(x => x.Analytics != null && x.Analytics.VisualisationPath != null)
-            .Select(x => x.Analytics!.VisualisationPath!)
+            .Select(x => new RegionRoutePath(x.Name, x.Analytics!.VisualisationPath!))
             .ToResultArrayAsync("visualizations", ct);
     }
 
-    public Task<Result<IUserRegionsQueries.RegionTrip[]>> GetTrips(Guid userId, int regionId, CancellationToken ct)
+    public Task<Result<RegionTrip[]>> GetTrips(Guid userId, int regionId, CancellationToken ct)
     {
         return dbContext
             .Trips.Where(t => t.UserId == userId)
@@ -30,7 +29,7 @@ internal class RegionProgressQueryService(TripDbContext dbContext) : IUserRegion
             .Where(t => t.Analytics != null)
             .Include(t => t.Region)
             .Include(t => t.Analytics)
-            .Select(t => new IUserRegionsQueries.RegionTrip(
+            .Select(t => new RegionTrip(
                 t.Id,
                 t.Name,
                 t.TripDay,

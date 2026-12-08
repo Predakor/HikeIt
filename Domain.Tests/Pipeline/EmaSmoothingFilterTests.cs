@@ -2,7 +2,6 @@ using Core.Serialization;
 using Domain.Common.Abstractions;
 using Domain.Trips.Analytics.Shared;
 using Domain.Trips.Analytics.Shared.Filters;
-using Domain.Trips.Root.Builders.GpxDataBuilder;
 
 namespace Domain.Tests.Pipeline;
 

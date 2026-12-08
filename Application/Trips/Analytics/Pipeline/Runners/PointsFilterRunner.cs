@@ -2,7 +2,7 @@ using Application.Trips.Analytics.Dtos;
 using Application.Trips.Analytics.Pipeline.Contracts;
 using Domain.Common.Abstractions;
 using Domain.Common.Geography.ValueObjects;
-using Domain.Trips.Root.Builders.GpxDataBuilder;
+using Domain.Trips.Analytics.Shared;
 
 namespace Application.Trips.Analytics.Pipeline.Runners;
 

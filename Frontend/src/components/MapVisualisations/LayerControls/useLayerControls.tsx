@@ -12,7 +12,7 @@ export interface LayerOptions {
 const DEFAULT_LAYER_OPTIONS: LayerOptions = {
   hillshade: true,
   terrain: true,
-  exaggeration: 1,
+  exaggeration: 1.3,
   peaks: true,
   allPeaks: false,
 };

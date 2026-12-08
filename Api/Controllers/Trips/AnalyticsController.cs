@@ -6,8 +6,6 @@ using Application.Trips.Analytics.RouteVisualizations;
 using Application.Trips.GpxFile.Services;
 using Domain.Common.Abstractions;
 using Domain.Trips.Analytics.Root;
-using Domain.Trips.Root.Builders.Config;
-using Domain.Trips.Root.Builders.GpxDataBuilder;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 
@@ -72,19 +70,6 @@ public sealed class AnalyticsController : ControllerBase
         return _authService
             .WithLoggedUser()
             .BindAsync(_ => _analyticsQueryies.GetRouteVisualisation(id))
-            .ToActionResultAsync();
-    }
-
-    [Authorize(Roles = "Admin")]
-    [HttpPost("elevations/preview")]
-    [ProducesResponseType(typeof(ElevationProfileDto), 200)]
-    public async Task<IActionResult> DevAnalyticPreview(Guid id, [FromBody] DataProccesConfig.Partial config)
-    {
-        return await _tripSource
-            .GetStoredAsync(id, HttpContext.RequestAborted)
-            .MapAsync(data => new ElevationDataWithConfig(data, config))
-            .MapAsync(GpxDataFactory.CreateFromConfig)
-            .MapAsync(x => x.ToElevationProfileDto())
             .ToActionResultAsync();
     }
 

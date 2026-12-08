@@ -1,6 +1,6 @@
 import type { GpxEntryWithTime } from "@/types/Api/gpx.types";
-import { GenerateChartData } from "../GenerateChartData";
-import type { GainDto, GpxGainPoint } from "../grap.types";
+import { GenerateChartData } from "./GenerateChartData";
+import type { GainDto, GpxGainPoint } from "./grap.types";
 
 // ele / previewEle are null where a series has no value at that distance (outside its range).
 export interface GpxGainPointWithPreview {
@@ -29,8 +29,8 @@ export function GenerateChartDataWithPreview(
   const chartPoints = GenerateChartData(gains, start);
   const previewPoints = preview ? GenerateChartData(preview, start) : [];
 
-  const hasDifferentCounts =
-    previewPoints.length > 0 && previewPoints.length !== chartPoints.length;
+  const hasDifferentPoints = previewPoints.length !== chartPoints.length;
+  const hasDifferentCounts = previewPoints.length > 0 && hasDifferentPoints;
   const isAlignedByDistance = alignBy === "distance" || (alignBy === "auto" && hasDifferentCounts);
 
   return isAlignedByDistance ?

@@ -1,9 +1,9 @@
-import { GenerateChartDataWithPreview } from "@/components/Trip/Details/TripGraph/Dev_PreviewGraph/GenerateChartDataWithPreview";
 import { LazyLineGraph } from "@/components/Graphs";
+import { GenerateChartDataWithPreview } from "@/components/Trip/Details/TripGraph/GenerateChartDataWithPreview";
 import { Flex, Skeleton, Stack, Text } from "@chakra-ui/react";
 import { Suspense, memo, useMemo } from "react";
-import type { ElevationOverlayGraphProps } from "./shared/model/bench.types";
 import { SeriesLegend } from "./shared/components/SeriesLegend/SeriesLegend";
+import type { ElevationOverlayGraphProps } from "./shared/model/bench.types";
 
 const compactHeight = "22rem";
 const expandedHeight = "60vh";
@@ -12,8 +12,9 @@ const baselineColor = "gray.solid";
 const previewColor = "red";
 
 // A profile is its start point plus one point per gain.
-const pointCountOf = (profile: ElevationOverlayGraphProps["baseline"]) =>
-  profile ? profile.gains.length + 1 : 0;
+const pointCountOf = (profile: ElevationOverlayGraphProps["baseline"]) => {
+  return profile ? profile.gains.length + 1 : 0;
+};
 
 function ElevationOverlayGraph({
   baseline,
