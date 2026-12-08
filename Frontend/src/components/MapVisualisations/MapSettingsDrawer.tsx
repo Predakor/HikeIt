@@ -1,19 +1,16 @@
 import { IconClose } from "@/Icons/Icons";
-import { SecondaryButton } from "@/components/ui/Buttons";
-import { Box, Drawer, Stack } from "@chakra-ui/react";
+import { Box, Drawer, Flex, Heading, IconButton, Stack } from "@chakra-ui/react";
 import "maplibre-gl/dist/maplibre-gl.css";
 import { RMapContextProvider } from "maplibre-react-components";
 import type { ReactNode } from "react";
-import CameraControls from "./CameraControls/CameraControls";
-import LayerControls from "./LayerControls/LayerControls";
 import { MapSettingsProvider } from "./MapSettings/MapSettingsProvider";
 
 interface MapSettingsDrawerProps {
   children: ReactNode;
-  extraControls?: ReactNode;
+  controls?: ReactNode;
 }
 
-export function MapSettingsDrawer({ children, extraControls }: MapSettingsDrawerProps) {
+export function MapSettingsDrawer({ children, controls }: MapSettingsDrawerProps) {
   return (
     <MapSettingsProvider>
       <RMapContextProvider>
@@ -41,14 +38,15 @@ export function MapSettingsDrawer({ children, extraControls }: MapSettingsDrawer
               >
                 <Drawer.Body padding={0}>
                   <Stack gap={4}>
-                    <Drawer.CloseTrigger asChild position="static">
-                      <SecondaryButton size={"sm"} variant={"subtle"}>
-                        <IconClose />
-                      </SecondaryButton>
-                    </Drawer.CloseTrigger>
-                    {extraControls}
-                    <CameraControls />
-                    <LayerControls />
+                    <Flex justify={"space-between"} align={"center"}>
+                      <Heading size={"xl"}>Map settings</Heading>
+                      <Drawer.CloseTrigger asChild position="static">
+                        <IconButton size={"lg"} variant={"subtle"} aria-label="Close settings">
+                          <IconClose />
+                        </IconButton>
+                      </Drawer.CloseTrigger>
+                    </Flex>
+                    {controls}
                   </Stack>
                 </Drawer.Body>
               </Drawer.Content>

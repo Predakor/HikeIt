@@ -15,8 +15,10 @@ import {
 } from "./mapData.types";
 import { initialMapDataOverrides, mapDataReducer } from "./mapDataReducer";
 
+type RouteSeed = RoutePath & Partial<Pick<RouteData, "name" | "color" | "width" | "opacity">>;
+
 interface Props {
-  routes: RoutePath[];
+  routes: RouteSeed[];
   children: ReactNode;
 }
 
@@ -24,15 +26,18 @@ export function MapDataProvider({ routes, children }: Props) {
   const baseRoutes: RouteData[] = useMemo(
     () =>
       routes.map(
-        ({ points }, index) =>
+        ({ points, name, color, width, opacity }, index) =>
           ({
             data: toLineStringFeature(points),
             points,
+            name,
             gradientEnabled: false,
             gradient: buildSlopeGradientExpression(points),
-            color: getRandomColor(index),
-            width: DefaultWidth,
+            color: color ?? getRandomColor(index),
+            width: width ?? DefaultWidth,
+            opacity,
             visible: DefaultVisibility,
+            selected: false,
             index,
           }) satisfies RouteData,
       ),
@@ -50,7 +55,8 @@ export function MapDataProvider({ routes, children }: Props) {
         visible: overrides.visibility[r.index] ?? DefaultVisibility,
         color: overrides.color[r.index] ?? r.color,
         gradientEnabled: overrides.gradient[r.index] ?? overrides.globalGradient,
-        width: overrides.width[r.index] ?? DefaultWidth,
+        width: overrides.width[r.index] ?? r.width,
+        selected: overrides.selectedIndex === r.index,
       })),
     [baseRoutes, overrides],
   );
@@ -80,6 +86,7 @@ export function MapDataProvider({ routes, children }: Props) {
         setColor: (index, color) => dispatch({ type: "color", index, value: color }),
         setGradient: (index, enabled) => dispatch({ type: "gradient", index, value: enabled }),
         setWidth: (index, width) => dispatch({ type: "width", index, value: width }),
+        setSelected: (index) => dispatch({ type: "selectedIndex", value: index }),
         toogleGlobalGradient: (overrideState) =>
           dispatch({ type: "globalGradient", value: overrideState }),
       }) satisfies MapDataActions,

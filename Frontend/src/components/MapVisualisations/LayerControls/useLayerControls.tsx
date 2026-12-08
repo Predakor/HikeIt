@@ -9,7 +9,6 @@ export interface LayerOptions {
   allPeaks: boolean;
 }
 
-// exaggeration matches TerrainMap's own hardcoded fallback, so admin/non-admin render identically on mount
 const DEFAULT_LAYER_OPTIONS: LayerOptions = {
   hillshade: true,
   terrain: true,

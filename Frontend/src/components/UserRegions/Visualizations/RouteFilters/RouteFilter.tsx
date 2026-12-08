@@ -1,10 +1,10 @@
-import { IconColor, IconHidden, IconLocate, IconVisible } from "@/Icons/Icons";
+import { IconColor, IconHidden, IconVisible } from "@/Icons/Icons";
 import { getRouteBoundsAndCenter } from "@/Utils/Maps/routeBounds";
 import { debounce } from "@/Utils/debounce";
 import { useMapActions, useSetHovered } from "@/components/MapVisualisations/MapData/hooks";
 import { DefaultWidth, type RouteData } from "@/components/MapVisualisations/MapData/mapData.types";
 import { useCurrentMap } from "@/components/MapVisualisations/MapSettings/hooks";
-import { IconButton, Input, Stack } from "@chakra-ui/react";
+import { Flex, IconButton, Input, Stack, Text } from "@chakra-ui/react";
 import { memo, useMemo, type MouseEvent } from "react";
 
 interface Props {
@@ -39,20 +39,27 @@ function RouteFilter({ route }: Props) {
     actions.setVisibility(route.index, !route.visible);
   };
 
+  // anything but the icon buttons (eye/color) counts as clicking the row itself, including the name text
+  const isActionButtonClick = (e: MouseEvent<HTMLElement>) => {
+    return (e.target as HTMLElement).closest("button") !== null;
+  };
+
   const handleRowClick = (e: MouseEvent<HTMLElement>) => {
-    // only the row itself, not the buttons inside it
-    const isChildClick = e.target !== e.currentTarget;
-    if (isChildClick) {
+    if (isActionButtonClick(e)) {
       return;
     }
 
-    const calculatedWidth = route.width > DefaultWidth ? DefaultWidth : DefaultWidth * 2;
-    actions.setWidth(route.index, calculatedWidth);
+    // pins the hover look (widened route, full-width gradient) until clicked again, and centers the map on it
+    if (route.selected) {
+      actions.setSelected(null);
+      return;
+    }
+    actions.setSelected(route.index);
+    locateHandler();
   };
 
   const handleRowDoubleClick = (e: MouseEvent<HTMLElement>) => {
-    const isChildClick = e.target !== e.currentTarget;
-    if (isChildClick) {
+    if (isActionButtonClick(e)) {
       return;
     }
 
@@ -62,66 +69,82 @@ function RouteFilter({ route }: Props) {
   return (
     <Stack
       direction={"row"}
+      width={"full"}
+      justify={"space-between"}
+      align={"center"}
       padding={1}
       rounded={"md"}
       cursor={"pointer"}
       bgImage={`linear-gradient(to right, ${route.color}, transparent)`}
       bgRepeat={"no-repeat"}
-      bgSize={route.width > DefaultWidth ? "100% 100%" : "75% 100%"}
-      transition={"background-size 0.3s ease"}
-      _hover={{ bgSize: "100% 100%" }}
+      css={{
+        // selected keeps the hover-sized gradient even at rest, since selecting pins the hover look
+        backgroundSize:
+          route.selected ? "85% 100%"
+          : route.width > DefaultWidth ? "70% 100%"
+          : "55% 100%",
+        transition: "background-size 0.3s ease",
+        "&:hover": { backgroundSize: "85% 100%" },
+      }}
       onClick={handleRowClick}
       onDoubleClick={handleRowDoubleClick}
-      onMouseEnter={() => setHovered({ kind: "route", id: route.index })}
-      onMouseLeave={() => setHovered(undefined)}
+      onPointerEnter={() => setHovered({ kind: "route", id: route.index })}
+      onPointerLeave={() => setHovered(undefined)}
     >
-      <IconButton
-        size={"sm"}
-        variant={"subtle"}
-        colorPalette={"green"}
-        aria-label="Show/Hide route"
-        onClick={setRouteVisibility}
-      >
-        {route.visible ?
-          <IconVisible />
-        : <IconHidden />}
-      </IconButton>
+      {route.name && (
+        <Text
+          fontSize={"sm"}
+          fontWeight={"medium"}
+          color={"white"}
+          textShadow={"0 1px 2px rgba(0, 0, 0, 0.4)"}
+          userSelect={"none"}
+          overflow={"hidden"}
+          textOverflow={"ellipsis"}
+          whiteSpace={"nowrap"}
+        >
+          {route.name}
+        </Text>
+      )}
 
-      <IconButton
-        size={"sm"}
-        variant={"subtle"}
-        colorPalette={"green"}
-        aria-label="Locate route"
-        onClick={locateHandler}
-      >
-        <IconLocate />
-      </IconButton>
+      <Flex gap={1}>
+        <IconButton
+          size={"sm"}
+          variant={"subtle"}
+          colorPalette={"gray"}
+          aria-label="Show/Hide route"
+          onClick={setRouteVisibility}
+        >
+          {route.visible ?
+            <IconVisible />
+          : <IconHidden />}
+        </IconButton>
 
-      <IconButton
-        size={"sm"}
-        variant={"subtle"}
-        colorPalette={"green"}
-        aria-label="Change route color"
-        position={"relative"}
-      >
-        <IconColor />
-        {/* invisible native picker stretched over the button, so a click opens it in place */}
-        <Input
-          type="color"
-          position={"absolute"}
-          inset={0}
-          width={"full"}
-          height={"full"}
-          minWidth={0}
-          padding={0}
-          border={0}
-          opacity={0}
-          cursor={"pointer"}
-          // disabled={slopeColoringEnabled}
-          defaultValue={route.color}
-          onChange={(e) => setColorDebounced(route.index, e.target.value)}
-        />
-      </IconButton>
+        <IconButton
+          size={"sm"}
+          variant={"subtle"}
+          colorPalette={"gray"}
+          aria-label="Change route color"
+          position={"relative"}
+        >
+          <IconColor />
+          {/* invisible native picker stretched over the button, so a click opens it in place */}
+          <Input
+            type="color"
+            position={"absolute"}
+            inset={0}
+            width={"full"}
+            height={"full"}
+            minWidth={0}
+            padding={0}
+            border={0}
+            opacity={0}
+            cursor={"pointer"}
+            // disabled={slopeColoringEnabled}
+            defaultValue={route.color}
+            onChange={(e) => setColorDebounced(route.index, e.target.value)}
+          />
+        </IconButton>
+      </Flex>
     </Stack>
   );
 }

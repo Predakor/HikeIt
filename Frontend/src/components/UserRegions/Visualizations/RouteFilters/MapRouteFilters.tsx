@@ -3,8 +3,7 @@ import {
   useMapGlobals,
   useMapRoutes,
 } from "@/components/MapVisualisations/MapData/hooks";
-import { PrimaryButton } from "@/components/ui/Buttons";
-import { Flex, For, GridItem, SimpleGrid, Stack } from "@chakra-ui/react";
+import { Flex, For, GridItem, SimpleGrid, Stack, Switch } from "@chakra-ui/react";
 import { type ReactElement } from "react";
 import RouteFilter from "./RouteFilter";
 
@@ -22,21 +21,27 @@ export default function MapRouteFilters({ controlButton }: Props) {
       direction={{
         lg: "row",
       }}
+      width={"full"}
     >
-      <SimpleGrid columns={2} gap={"4"} alignContent={"start"}>
-        <GridItem colSpan={2}>
-          <Flex justify={"space-between"}>
-            <PrimaryButton onClick={() => actions.toogleGlobalGradient()} size={"sm"}>
-              {globals.isGradientEnabled ? "Slope coloring: On" : "Slope coloring: Off"}
-            </PrimaryButton>
-            {controlButton}
-          </Flex>
-        </GridItem>
-
+      <SimpleGrid columns={2} gap={"4"} alignContent={"start"} width={"full"}>
         <GridItem colSpan={2} asChild>
           <Stack>
             <For each={routes}>{(route) => <RouteFilter route={route} key={route.index} />}</For>
           </Stack>
+        </GridItem>
+
+        <GridItem colSpan={2}>
+          <Flex justify={"space-between"}>
+            <Switch.Root
+              checked={globals.isGradientEnabled}
+              onCheckedChange={({ checked }) => actions.toogleGlobalGradient(checked)}
+            >
+              <Switch.HiddenInput />
+              <Switch.Control />
+              <Switch.Label>Slope coloring</Switch.Label>
+            </Switch.Root>
+            {controlButton}
+          </Flex>
         </GridItem>
       </SimpleGrid>
     </Stack>

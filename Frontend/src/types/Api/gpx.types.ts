@@ -24,3 +24,4 @@ type GpxEntryWithGains = GpxEntry & {
 export type GpxArray = Array<GpxEntryWithTime>;
 export type GpxArrayWithGains = GpxEntryWithGains[];
 export type RoutePath = { points: GpxEntry[] };
+export type RegionRoutePath = { name: string; route: RoutePath };

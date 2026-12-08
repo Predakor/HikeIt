@@ -5,11 +5,16 @@ import type { ReducerHandlers, SetAtIndex, SetAtIndexActions } from "@/types/Uti
 type PerRouteValues = { visibility: boolean; width: number; color: string; gradient: boolean };
 type PerRouteOverride = keyof PerRouteValues;
 
-export type MapDataOverrides = ByIndex<PerRouteValues> & { globalGradient: boolean };
+// selection is exclusive (at most one route), so it's a single index rather than a per-route record
+export type MapDataOverrides = ByIndex<PerRouteValues> & {
+  globalGradient: boolean;
+  selectedIndex: number | null;
+};
 
 export type MapDataAction =
   | SetAtIndexActions<PerRouteValues>
-  | { type: "globalGradient"; value?: boolean };
+  | { type: "globalGradient"; value?: boolean }
+  | { type: "selectedIndex"; value: number | null };
 
 export const initialMapDataOverrides: MapDataOverrides = {
   visibility: {},
@@ -17,9 +22,10 @@ export const initialMapDataOverrides: MapDataOverrides = {
   color: {},
   gradient: {},
   globalGradient: false,
+  selectedIndex: null,
 };
 
-// the four per-route overrides all just set one entry of their record
+// the per-route overrides all just set one entry of their record
 const setAtIndex =
   <K extends PerRouteOverride>(key: K) =>
   (state: MapDataOverrides, action: SetAtIndex<PerRouteValues, K>) => ({
@@ -36,6 +42,7 @@ const handlers: ReducerHandlers<MapDataOverrides, MapDataAction> = {
     ...state,
     globalGradient: action.value ?? !state.globalGradient,
   }),
+  selectedIndex: (state, action) => ({ ...state, selectedIndex: action.value }),
 };
 
 export function mapDataReducer(state: MapDataOverrides, action: MapDataAction): MapDataOverrides {
