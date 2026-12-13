@@ -1,0 +1,4 @@
+out/
+*.osm.pbf
+*.geojson
+*.json

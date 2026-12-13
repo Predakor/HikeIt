@@ -1,0 +1,49 @@
+name: Geo-feature OSM sync
+
+on:
+  workflow_dispatch:
+    inputs:
+      country:
+        description: Geofabrik country slug to extract
+        type: choice
+        required: true
+        options:
+          - poland
+          - slovakia
+          - czech-republic
+          - austria
+          - switzerland
+          - germany
+          - france
+          - italy
+          - slovenia
+      include_peak:
+        description: Include natural=peak features
+        type: boolean
+        required: true
+        default: true
+      include_hut:
+        description: Include tourism=alpine_hut features
+        type: boolean
+        required: true
+        default: true
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          sparse-checkout: |
+            tools/geo-feature-sync
+
+      - name: Run extraction
+        env:
+          COUNTRY: ${{ inputs.country }}
+          INCLUDE_PEAK: ${{ inputs.include_peak }}
+          INCLUDE_HUT: ${{ inputs.include_hut }}
+          AZURE_STORAGE_CONNECTION_STRING: ${{ secrets.AZURE_STORAGE_CONNECTION_STRING }}
+          WEBHOOK_URL: ${{ secrets.WEBHOOK_URL }}
+          WEBHOOK_SECRET: ${{ secrets.WEBHOOK_SECRET }}
+        run: bash tools/geo-feature-sync/run.sh
