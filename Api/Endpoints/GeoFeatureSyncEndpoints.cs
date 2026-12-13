@@ -10,7 +10,7 @@ public static class GeoFeatureSyncEndpoints
 {
     public static RouteGroupBuilder MapGeoFeatureSyncEndpoints(this WebApplication app)
     {
-        var group = app.MapGroup("api/admin/geo-features/sync");
+        var group = app.MapGroup("api/geo-features/sync");
 
         group
             .MapPost("/webhook", Webhook)
