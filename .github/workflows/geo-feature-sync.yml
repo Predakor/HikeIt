@@ -27,6 +27,21 @@ on:
         type: boolean
         required: true
         default: true
+      include_boundaries:
+        description: Include protected-area/national-park boundary polygons
+        type: boolean
+        required: true
+        default: false
+      peak_elevation_min_m:
+        description: Minimum peak elevation (m) for boundary/region correlation
+        type: string
+        required: true
+        default: "600"
+      anthropic_model:
+        description: Claude model used to verify unclear mountain-range boundaries
+        type: string
+        required: true
+        default: claude-haiku-4-5-20251001
 
 jobs:
   sync:
@@ -43,7 +58,11 @@ jobs:
           COUNTRY: ${{ inputs.country }}
           INCLUDE_PEAK: ${{ inputs.include_peak }}
           INCLUDE_HUT: ${{ inputs.include_hut }}
+          INCLUDE_BOUNDARIES: ${{ inputs.include_boundaries }}
+          PEAK_ELEVATION_MIN_M: ${{ inputs.peak_elevation_min_m }}
+          ANTHROPIC_MODEL: ${{ inputs.anthropic_model }}
           AZURE_STORAGE_CONNECTION_STRING: ${{ secrets.AZURE_STORAGE_CONNECTION_STRING }}
           WEBHOOK_URL: ${{ secrets.WEBHOOK_URL }}
           WEBHOOK_SECRET: ${{ secrets.WEBHOOK_SECRET }}
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
         run: bash tools/geo-feature-sync/run.sh

@@ -12,6 +12,7 @@ internal sealed class GeoFeatureSyncStorage : IGeoFeatureSyncStorage
 {
     private const string ContainerName = "geo-features";
     private const string BlobSuffix = "/latest.json";
+    private const string BoundaryBlobSuffix = "/boundaries.json";
 
     private readonly BlobContainerClient _container;
 
@@ -69,5 +70,30 @@ internal sealed class GeoFeatureSyncStorage : IGeoFeatureSyncStorage
         }
 
         return features;
+    }
+
+    public async Task<Result<List<ImportedGeoBoundary>>> ReadBoundariesAsync(
+        string country,
+        CancellationToken cancellationToken
+    )
+    {
+        var blob = _container.GetBlobClient($"{country}{BoundaryBlobSuffix}");
+
+        if (!await blob.ExistsAsync(cancellationToken))
+        {
+            return Errors.NotFound("geo-feature boundary sync blob", country);
+        }
+
+        var download = await blob.DownloadContentAsync(cancellationToken);
+        var content = download.Value.Content.ToString();
+
+        var boundaries = content.FromJson<List<ImportedGeoBoundary>>();
+
+        if (boundaries is null)
+        {
+            return Errors.ParsingError<List<ImportedGeoBoundary>>($"geo-feature boundary sync blob for {country}");
+        }
+
+        return boundaries;
     }
 }
