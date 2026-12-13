@@ -1,5 +1,6 @@
 using Application.GeoFeatures.Sync;
 using Application.Locations.Regions.Sync;
+using Application.Locations.Regions.Sync.Dtos;
 using Domain.GeoFeatures.Sync;
 using Domain.Locations.Regions;
 using Infrastructure.Commons.Databases;

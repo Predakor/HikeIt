@@ -1,7 +1,7 @@
 using Domain.GeoFeatures;
 using Domain.GeoFeatures.Sync;
 
-namespace Application.GeoFeatures.Sync;
+namespace Application.GeoFeatures.Sync.Dtos;
 
 public static class GeoFeatureSyncPreviewDto
 {

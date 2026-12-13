@@ -1,7 +1,9 @@
 using Api.Commons.Extentions;
 using Application.Commons.Options;
 using Application.GeoFeatures.Sync;
+using Application.GeoFeatures.Sync.Dtos;
 using Application.Locations.Regions.Sync;
+using Application.Locations.Regions.Sync.Dtos;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.Extensions.Options;
 
@@ -31,11 +33,10 @@ public static class GeoFeatureSyncEndpoints
             .RequireAdmin()
             .Produces<GeoFeatureSyncPreviewDto.Response>();
 
-        // Needs a real point-in-polygon AssignRegionFilter plus GeoFeature/Peak persistence first.
         group
             .MapPost("/locations/apply", ApplyLocationChanges)
             .RequireAdmin()
-            .Produces(StatusCodes.Status501NotImplemented);
+            .Produces<GeoFeatureSyncApplyDto.Response>();
 
         group
             .MapGet("/regions/preview", PreviewRegionChanges)
@@ -50,6 +51,25 @@ public static class GeoFeatureSyncEndpoints
         return group;
     }
 
+    private static Task<IResult> Webhook(
+        GeoFeatureSyncWebhookDto.Request request,
+        IGeoFeatureSyncStorage storage,
+        CancellationToken cancellationToken
+    )
+    {
+        return storage
+            .ReadAsync(request.Country, cancellationToken)
+            .MapAsync(features => new GeoFeatureSyncWebhookDto.Response(request.Country, features.Count))
+            .ToApiResultAsync();
+    }
+
+    private static Task<IResult> ListCountries(IGeoFeatureSyncStorage storage, CancellationToken cancellationToken)
+    {
+        return storage
+            .ListCountriesAsync(cancellationToken)
+            .ToApiResultAsync();
+    }
+
     private static Task<IResult> PreviewLocationChanges(
         [FromQuery] string country,
         IGeoFeatureSyncPreviewService preview,
@@ -61,13 +81,14 @@ public static class GeoFeatureSyncEndpoints
             .ToApiResultAsync();
     }
 
-    private static Task<IResult> ApplyLocationChanges() =>
-        Task.FromResult<IResult>(Results.StatusCode(StatusCodes.Status501NotImplemented));
-
-    private static Task<IResult> ListCountries(IGeoFeatureSyncStorage storage, CancellationToken cancellationToken)
+    private static Task<IResult> ApplyLocationChanges(
+        IGeoFeatureSyncApplyService apply,
+        [FromQuery] string country,
+        CancellationToken cancellationToken
+    )
     {
-        return storage
-            .ListCountriesAsync(cancellationToken)
+        return apply
+            .ApplyAsync(country, cancellationToken)
             .ToApiResultAsync();
     }
 
@@ -92,18 +113,6 @@ public static class GeoFeatureSyncEndpoints
         return regionService
             .ApplyAsync(country, cancellationToken)
             .MapAsync(regions => regions.Count)
-            .ToApiResultAsync();
-    }
-
-    private static Task<IResult> Webhook(
-        GeoFeatureSyncWebhookDto.Request request,
-        IGeoFeatureSyncStorage storage,
-        CancellationToken cancellationToken
-    )
-    {
-        return storage
-            .ReadAsync(request.Country, cancellationToken)
-            .MapAsync(features => new GeoFeatureSyncWebhookDto.Response(request.Country, features.Count))
             .ToApiResultAsync();
     }
 }

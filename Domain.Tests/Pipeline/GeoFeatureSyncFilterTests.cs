@@ -2,6 +2,7 @@ using Domain.Common.Geography.ValueObjects;
 using Domain.GeoFeatures;
 using Domain.GeoFeatures.Sync;
 using Domain.GeoFeatures.Sync.Filters;
+using Domain.Locations.Regions;
 
 namespace Domain.Tests.Pipeline;
 
@@ -19,11 +20,24 @@ public class GeoFeatureSyncFilterTests
 
     private static GeoFeatureSyncChain Chain(
         IList<GeoFeatureSyncCandidate> candidates,
-        IGeoFeatureMatchSource? source = null
-    ) => new(candidates, source ?? new FakeMatchSource(null));
+        IGeoFeatureMatchSource? matchSource = null,
+        IRegionMatchSource? regionSource = null
+    ) => new(candidates, matchSource ?? new FakeMatchSource(null), regionSource ?? new FakeRegionMatchSource(null));
 
     [Fact]
-    public async Task AssignRegion_LeavesEveryCandidateUnassigned()
+    public async Task AssignRegion_PointInsideBoundary_AssignsRegionId()
+    {
+        var region = new Region { Id = 7, Name = "Test Region" };
+        var candidate = Candidate(Imported(50, 20));
+        var chain = Chain([candidate], regionSource: new FakeRegionMatchSource(region));
+
+        await new AssignRegionFilter().ApplyAsync(chain);
+
+        Assert.Equal(7, candidate.RegionId);
+    }
+
+    [Fact]
+    public async Task AssignRegion_NoContainingRegion_LeavesCandidateUnassigned()
     {
         var candidate = Candidate(Imported(50, 20));
         var chain = Chain([candidate]);
@@ -153,5 +167,10 @@ public class GeoFeatureSyncFilterTests
     private sealed class FakeMatchSource(GeoFeature? match) : IGeoFeatureMatchSource
     {
         public Task<GeoFeature?> FindNearest(IGeoPoint point, double radiusM) => Task.FromResult(match);
+    }
+
+    private sealed class FakeRegionMatchSource(Region? match) : IRegionMatchSource
+    {
+        public Task<Region?> FindContaining(IGeoPoint point) => Task.FromResult(match);
     }
 }

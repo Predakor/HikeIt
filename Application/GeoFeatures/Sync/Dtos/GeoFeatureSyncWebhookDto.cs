@@ -1,4 +1,4 @@
-namespace Application.GeoFeatures.Sync;
+namespace Application.GeoFeatures.Sync.Dtos;
 
 public static class GeoFeatureSyncWebhookDto
 {

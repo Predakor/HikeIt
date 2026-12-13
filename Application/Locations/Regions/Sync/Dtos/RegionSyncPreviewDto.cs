@@ -1,4 +1,4 @@
-namespace Application.Locations.Regions.Sync;
+namespace Application.Locations.Regions.Sync.Dtos;
 
 public static class RegionSyncPreviewDto
 {

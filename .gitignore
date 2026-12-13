@@ -60,3 +60,6 @@ TestResult.xml
 nunit-*.xml
 /.claude
 /.mcp.json
+
+# Python
+__pycache__/
