@@ -6,4 +6,6 @@ namespace Application.GeoFeatures.Sync;
 public interface IGeoFeatureSyncStorage : IScopedStorage
 {
     Task<Result<List<ImportedGeoFeature>>> ReadAsync(string country, CancellationToken cancellationToken);
+
+    Task<Result<List<string>>> ListCountriesAsync(CancellationToken cancellationToken);
 }
