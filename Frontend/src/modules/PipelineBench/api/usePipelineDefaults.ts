@@ -1,4 +1,5 @@
 import api from "@/Utils/Api/apiRequest";
+import { cacheTimes } from "@/Utils/Api/staleTimes";
 import type {
   CleanupConfig,
   PaceConfig,
@@ -26,6 +27,6 @@ export function usePipelineDefaults(tripId?: string) {
     queryKey: ["pipeline-defaults", tripId],
     queryFn: () => api.get<PipelineDefaults>(`trips/${tripId}/analytics/pipeline/defaults`),
     enabled: !!tripId,
-    staleTime: 0,
+    staleTime: cacheTimes.none,
   });
 }

@@ -41,5 +41,11 @@ export const adminRoutes: RouteGroup = {
       label: "Pipeline config",
       Page: AdminPages.PipelineBench,
     },
+    {
+      type: "item",
+      path: "geo-feature-sync",
+      label: "GeoFeature sync",
+      Page: AdminPages.GeoFeatureSync,
+    },
   ],
 };

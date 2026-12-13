@@ -5,6 +5,7 @@ const hour = minute * 60;
 const day = hour * 24;
 
 export const cacheTimes = {
+  none: 0,
   hour,
   day,
   fromMinutes: (minutes: number) => minutes * day,

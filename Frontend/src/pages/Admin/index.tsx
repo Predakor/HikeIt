@@ -7,4 +7,5 @@ export default {
   AdminCenter: lazyWithPreload(() => import("./AdminCenterPage")),
   AppSettings: lazyWithPreload(() => import("./AppSettings/AppSettigsPage")),
   PipelineBench: lazyWithPreload(() => import("./PipelineBench/PipelineBenchAdminPage")),
+  GeoFeatureSync: lazyWithPreload(() => import("./GeoFeatureSync/GeoFeatureSyncAdminPage")),
 };
