@@ -9,5 +9,6 @@ internal static partial class DIextentions
         app.MapPeaksEndpoints();
         app.MapRegionsEndpoints();
         app.MapPipelineEndpoints();
+        app.MapGeoFeatureSyncEndpoints();
     }
 }

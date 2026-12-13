@@ -1,3 +1,5 @@
+using System.Text.Json.Serialization;
+using Core.Serialization;
 using Domain.Common.AggregateRoot;
 using Domain.Common.Geography.Factories;
 using Domain.Common.Geography.ValueObjects;
@@ -5,6 +7,7 @@ using NetTopologySuite.Geometries;
 
 namespace Domain.GeoFeatures;
 
+[JsonConverter(typeof(CamelCaseEnumConverter<GeoFeatureKind>))]
 public enum GeoFeatureKind
 {
     Peak,

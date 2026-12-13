@@ -7,12 +7,13 @@ import urllib.request
 
 from azure.storage.blob import BlobServiceClient
 
-# (env flag, GeoFeature.Kind label, [(OSM tag key, value), ...])
+# (env flag, GeoFeatureKind JSON value, [(OSM tag key, value), ...])
+# Kind values are lowercase to match GeoFeatureKind's camelCase JSON converter on the API side.
 # Hut covers both the Alps convention (alpine_hut) and the unstaffed/basic
 # convention (wilderness_hut) that most Polish schroniska actually use.
 KINDS = [
-    ("INCLUDE_PEAK", "Peak", [("natural", "peak")]),
-    ("INCLUDE_HUT", "Hut", [("tourism", "alpine_hut"), ("tourism", "wilderness_hut")]),
+    ("INCLUDE_PEAK", "peak", [("natural", "peak")]),
+    ("INCLUDE_HUT", "hut", [("tourism", "alpine_hut"), ("tourism", "wilderness_hut")]),
 ]
 
 

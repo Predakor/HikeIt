@@ -27,6 +27,11 @@ internal static class TypeExtentions
         return typeof(IService).IsAssignableFrom(type) || typeof(ISingletonService).IsAssignableFrom(type);
     }
 
+    internal static bool HasStorageMarker(this Type type)
+    {
+        return typeof(IStorage).IsAssignableFrom(type) || typeof(IScopedStorage).IsAssignableFrom(type);
+    }
+
     internal static IImplementationTypeFilter WithoutDecorators(this IImplementationTypeFilter filter)
     {
         return filter.Where(type => !type.IsDecorator());
@@ -38,6 +43,13 @@ internal static class TypeExtentions
         return type
             .GetInterfaces()
             .Where(@interface => @interface != typeof(IService) && @interface != typeof(ISingletonService));
+    }
+
+    internal static IEnumerable<Type> GetStorageInterfaces(this Type type)
+    {
+        return type
+            .GetInterfaces()
+            .Where(@interface => @interface != typeof(IStorage) && @interface != typeof(IScopedStorage));
     }
 
     private static IEnumerable<Type> GetDecoratorInterfaces(this Type type)

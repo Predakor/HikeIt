@@ -44,6 +44,12 @@ internal static class ProductionTypes
             .Where(type => !type.IsDecorator())
             .ToArray();
 
+    public static IEnumerable<Type> StorageImplementations { get; } =
+        Concrete
+            .Where(type => type.HasStorageMarker())
+            .Where(type => !type.IsDecorator())
+            .ToArray();
+
     public static IEnumerable<Type> Decorators { get; } =
         Concrete
             .Where(type => type.IsDecorator())

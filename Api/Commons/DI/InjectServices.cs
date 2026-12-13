@@ -3,6 +3,7 @@ using Api.Commons.Extentions;
 using Application.Commons.Mappers.Implementations;
 using Application.Trips.GpxFile.Services;
 using Infrastructure.Commons.Parsers;
+using Scrutor;
 
 namespace Api.DI;
 
@@ -39,29 +40,38 @@ internal static partial class DIextentions
     {
         return services.Scan(scan =>
         {
-            scan
-                .FromAssemblies(targetAssemblies)
-                .AddClasses(
-                    classes =>
-                        classes
-                            .AssignableTo<IService>()
-                            .WithoutDecorators(),
-                    publicOnly: false
-                )
-                .As(type => type.GetServiceInterfaces())
-                .WithScopedLifetime();
-
-            scan
-                .FromAssemblies(targetAssemblies)
-                .AddClasses(
-                    classes =>
-                        classes
-                            .AssignableTo<ISingletonService>()
-                            .WithoutDecorators(),
-                    publicOnly: false
-                )
-                .As(type => type.GetServiceInterfaces())
-                .WithSingletonLifetime();
+            ScanMarked<IService>(scan, targetAssemblies, type => type.GetServiceInterfaces(), singleton: false);
+            ScanMarked<ISingletonService>(scan, targetAssemblies, type => type.GetServiceInterfaces(), singleton: true);
+            ScanMarked<IScopedStorage>(scan, targetAssemblies, type => type.GetStorageInterfaces(), singleton: false);
+            ScanMarked<IStorage>(scan, targetAssemblies, type => type.GetStorageInterfaces(), singleton: true);
         });
+    }
+
+    private static void ScanMarked<TMarker>(
+        ITypeSourceSelector scan,
+        Assembly[] targetAssemblies,
+        Func<Type, IEnumerable<Type>> interfaceSelector,
+        bool singleton
+    )
+    {
+        var lifetime = scan
+            .FromAssemblies(targetAssemblies)
+            .AddClasses(
+                classes =>
+                    classes
+                        .AssignableTo<TMarker>()
+                        .WithoutDecorators(),
+                publicOnly: false
+            )
+            .As(interfaceSelector);
+
+        if (singleton)
+        {
+            lifetime.WithSingletonLifetime();
+        }
+        else
+        {
+            lifetime.WithScopedLifetime();
+        }
     }
 }

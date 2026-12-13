@@ -16,6 +16,8 @@ internal static partial class DIextentions
 
         builder.Services.Configure<StorageOptions>(builder.Configuration.GetSection(StorageOptions.Path));
 
+        builder.Services.Configure<GeoFeatureSyncOptions>(builder.Configuration.GetSection(GeoFeatureSyncOptions.Path));
+
         if (builder.Environment.IsDevelopment())
         {
             builder.Configuration.AddUserSecrets<Program>();
