@@ -11,7 +11,7 @@ public static class PipelineEndpoints
     {
         var group = app
             .MapGroup("api/trips/{id}/analytics/pipeline")
-            .RequireAuthorization(policy => policy.RequireRole("Admin"));
+            .RequireAdmin();
 
         group
             .MapGet("/defaults", GetDefaults)

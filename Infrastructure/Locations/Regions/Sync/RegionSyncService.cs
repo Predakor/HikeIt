@@ -9,22 +9,62 @@ namespace Infrastructure.Locations.Regions.Sync;
 
 internal sealed class RegionSyncService(TripDbContext context, IGeoFeatureSyncStorage storage) : IRegionSyncService
 {
+    private static IEnumerable<ImportedGeoBoundary> MountainRegionCandidates(List<ImportedGeoBoundary> boundaries)
+    {
+        return boundaries.Where(boundary => boundary.IsLikelyMountainRegion is true);
+    }
+
+    public Task<Result<RegionSyncPreviewDto.Response>> PreviewAsync(string country, CancellationToken cancellationToken)
+    {
+        return storage
+            .ReadBoundariesAsync(country, cancellationToken)
+            .MapAsync(boundaries => BuildPreviewAsync(country, boundaries, cancellationToken));
+    }
+
     public Task<Result<List<Region>>> ApplyAsync(string country, CancellationToken cancellationToken)
     {
         return storage
             .ReadBoundariesAsync(country, cancellationToken)
-            .BindAsync(ApplyBoundariesAsync);
+            .BindAsync(boundaries => ApplyBoundariesAsync(boundaries, cancellationToken));
+    }
+
+    private async Task<RegionSyncPreviewDto.Response> BuildPreviewAsync(
+        string country,
+        List<ImportedGeoBoundary> boundaries,
+        CancellationToken cancellationToken
+    )
+    {
+        var candidates = new List<RegionSyncPreviewDto.Candidate>();
+
+        foreach (var boundary in MountainRegionCandidates(boundaries))
+        {
+            var existing = await context
+                .Regions.AsNoTracking()
+                .FirstOrDefaultAsync(r => r.Name == boundary.Name, cancellationToken);
+
+            candidates.Add(
+                new RegionSyncPreviewDto.Candidate(
+                    boundary.Name,
+                    existing?.Id,
+                    existing is null,
+                    boundary.IsLikelyMountainRegion
+                )
+            );
+        }
+
+        return new RegionSyncPreviewDto.Response(country, candidates);
     }
 
     // Links by exact Name match; a boundary whose name doesn't already match a Region creates one.
     private async Task<Result<List<Region>>> ApplyBoundariesAsync(List<ImportedGeoBoundary> boundaries)
     {
         var applied = new List<Region>();
-        var mountainRegionList = boundaries.Where(boundary => boundary.IsLikelyMountainRegion is true);
 
-        foreach (var boundary in mountainRegionList)
+        foreach (var boundary in MountainRegionCandidates(boundaries))
         {
-            var region = await context.Regions.FirstOrDefaultAsync(r => r.Name == boundary.Name);
+            var region = await context
+                .Regions.Where(r => r.Name == boundary.Name)
+                .FirstOrDefaultAsync();
 
             if (region is null)
             {
