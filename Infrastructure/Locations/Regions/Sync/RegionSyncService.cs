@@ -56,7 +56,10 @@ internal sealed class RegionSyncService(TripDbContext context, IGeoFeatureSyncSt
     }
 
     // Links by exact Name match; a boundary whose name doesn't already match a Region creates one.
-    private async Task<Result<List<Region>>> ApplyBoundariesAsync(List<ImportedGeoBoundary> boundaries)
+    private async Task<Result<List<Region>>> ApplyBoundariesAsync(
+        List<ImportedGeoBoundary> boundaries,
+        CancellationToken cancellationToken
+    )
     {
         var applied = new List<Region>();
 
@@ -64,7 +67,7 @@ internal sealed class RegionSyncService(TripDbContext context, IGeoFeatureSyncSt
         {
             var region = await context
                 .Regions.Where(r => r.Name == boundary.Name)
-                .FirstOrDefaultAsync();
+                .FirstOrDefaultAsync(cancellationToken);
 
             if (region is null)
             {
@@ -76,7 +79,7 @@ internal sealed class RegionSyncService(TripDbContext context, IGeoFeatureSyncSt
             applied.Add(region);
         }
 
-        await context.SaveChangesAsync();
+        await context.SaveChangesAsync(CancellationToken.None);
 
         return applied;
     }
